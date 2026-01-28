@@ -1,0 +1,24 @@
+# OS
+.DS_Store
+
+# Env/secrets
+.env
+
+# Logs / runtime
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# Go build artifacts
+/bin/
+/dist/
+*.exe
+*.out
+*.test
+
+# Go workspace
+go.work
+go.work.sum
