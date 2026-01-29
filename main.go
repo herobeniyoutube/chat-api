@@ -20,6 +20,7 @@ import (
 func main() {
 	router := mux.NewRouter()
 
+	router.Use(httpapi.LoggingMiddleware)
 	httpapi.InitControllers(router)
 	router.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
 

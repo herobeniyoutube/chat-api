@@ -111,8 +111,13 @@ func getChat(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if l, err = convert(r.URL.Query().Get("limit")); err != nil {
-		RespondBad(w, err.Error())
-		return
+		l = 20
+	}
+
+	if l > 100 {
+		l = 100
+	} else if l == 0 {
+		l = 1
 	}
 
 	if chat, err = postgresql.GetChat(l, id); err != nil {
