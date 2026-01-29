@@ -2,7 +2,7 @@ package models
 
 type Chat struct {
 	Base
-	Title    string `gorm:"not null"`
+	Title    string `gorm:"uniqueIndex;not null"`
 	Messages []Message
 }
 

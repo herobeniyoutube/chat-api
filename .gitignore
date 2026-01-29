@@ -11,6 +11,7 @@ logs/
 # IDE
 .vscode/
 .idea/
+__debug
 
 # Go build artifacts
 /bin/

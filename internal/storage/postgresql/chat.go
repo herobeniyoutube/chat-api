@@ -4,22 +4,13 @@ import (
 	"github.com/herobeniyoutube/chat-api/internal/models"
 )
 
-type chatFound struct {
-	errorText string
-}
-
-func (c chatFound) Error() string {
-	return c.errorText
-}
-
-func AddChat(chat *models.ChatCreateDto) error {
-
+func AddChat(chat *models.ChatCreateRequestDto) (*models.ChatCreateResponseDto, error) {
 	temp := new(models.Chat)
 	temp.Title = chat.Title
-	dbErr := GetDb().Table("chats").Where("title = ?", chat.Title).FirstOrCreate(temp).Error
-	if dbErr != nil {
-		return chatFound{errorText: "Chat with title" + chat.Title + "has been created already"}
+	err := GetDb().Table("chats").Where("title = ?", chat.Title).FirstOrCreate(temp).Error
+	if err != nil {
+		return nil, err
 	}
 
-	return nil
+	return &models.ChatCreateResponseDto{Id: temp.ID, Title: temp.Title}, nil
 }
