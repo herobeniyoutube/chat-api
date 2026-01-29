@@ -14,6 +14,7 @@ import (
 func InitControllers(mux *mux.Router) {
 	mux.HandleFunc("/chats", createChat).Methods("POST")
 	mux.HandleFunc("/chats/{chatId:[0-9]+}/messages", createMessage).Methods("POST")
+	mux.HandleFunc("/chats/{chatId:[0-9]+}", getChat).Methods("GET")
 }
 
 func createChat(w http.ResponseWriter, r *http.Request) {
@@ -55,6 +56,33 @@ func createMessage(w http.ResponseWriter, r *http.Request) {
 	} else {
 		RespondOK(w, dto)
 	}
+}
+
+func getChat(w http.ResponseWriter, r *http.Request) {
+	query := mux.Vars(r)
+	var (
+		err  error
+		id   int
+		chat *models.ChatGetResponseDto
+		l    int
+	)
+
+	if id, err = convert(query["chatId"]); err != nil {
+		RespondBad(w, err.Error())
+		return
+	}
+
+	if l, err = convert(r.URL.Query().Get("limit")); err != nil {
+		RespondBad(w, err.Error())
+		return
+	}
+
+	if chat, err = postgresql.GetChat(l, id); err != nil {
+		RespondBad(w, err.Error())
+		return
+	}
+
+	RespondOK(w, chat)
 }
 
 func decode(r *http.Request, d any) error {
