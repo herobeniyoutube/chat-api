@@ -1,0 +1,182 @@
+basePath: /
+definitions:
+  models.ChatCreateRequestDto:
+    properties:
+      title:
+        type: string
+    type: object
+  models.ChatCreateResponseDto:
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+    type: object
+  models.ChatDto:
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+    type: object
+  models.ChatGetResponseDto:
+    properties:
+      chat:
+        $ref: '#/definitions/models.ChatDto'
+      messages:
+        items:
+          $ref: '#/definitions/models.MessageDto'
+        type: array
+    type: object
+  models.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  models.MessageCreateRequestDto:
+    properties:
+      text:
+        type: string
+    type: object
+  models.MessageCreateResponseDto:
+    properties:
+      chatId:
+        type: integer
+      createdAt:
+        type: string
+      id:
+        type: integer
+      text:
+        type: string
+    type: object
+  models.MessageDto:
+    properties:
+      chatId:
+        type: integer
+      createdAt:
+        type: string
+      id:
+        type: integer
+      text:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Simple chat API.
+  title: Chat API
+  version: "1.0"
+paths:
+  /chats:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new chat.
+      parameters:
+      - description: Chat payload
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/models.ChatCreateRequestDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ChatCreateResponseDto'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Create chat
+      tags:
+      - chats
+  /chats/{chatId}:
+    delete:
+      description: Deletes a chat by ID.
+      parameters:
+      - description: Chat ID
+        in: path
+        name: chatId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Delete chat
+      tags:
+      - chats
+    get:
+      consumes:
+      - application/json
+      description: Returns a chat with messages.
+      parameters:
+      - description: Chat ID
+        in: path
+        name: chatId
+        required: true
+        type: integer
+      - description: Message limit
+        in: query
+        name: limit
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ChatGetResponseDto'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Get chat
+      tags:
+      - chats
+  /chats/{chatId}/messages:
+    post:
+      consumes:
+      - application/json
+      description: Adds a message to a chat.
+      parameters:
+      - description: Chat ID
+        in: path
+        name: chatId
+        required: true
+        type: integer
+      - description: Message payload
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/models.MessageCreateRequestDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.MessageCreateResponseDto'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Create message
+      tags:
+      - messages
+schemes:
+- http
+swagger: "2.0"

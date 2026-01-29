@@ -19,6 +19,15 @@ func InitControllers(mux *mux.Router) {
 	mux.HandleFunc("/chats/{chatId:[0-9]+}", deleteChat).Methods("DELETE")
 }
 
+// @Summary Содание чата
+// @Description создает новый чат и возвращает его айди и название
+// @Tags chats
+// @Accept json
+// @Produce json
+// @Param payload body models.ChatCreateRequestDto true "Chat payload"
+// @Success 200 {object} models.ChatCreateResponseDto
+// @Failure 400 {object} models.ErrorResponse
+// @Router /chats [post]
 func createChat(w http.ResponseWriter, r *http.Request) {
 	chat := &models.ChatCreateRequestDto{}
 
@@ -34,6 +43,17 @@ func createChat(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// @Summary Создать сообщение
+// @Description Добавляет сообщение в чат и возвращает сообщение с айди чата и айди сообщения
+// @Tags messages
+// @Accept json
+// @Produce json
+// @Param chatId path int true "Chat ID"
+// @Param payload body models.MessageCreateRequestDto true "Message payload"
+// @Success 200 {object} models.MessageCreateResponseDto
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Router /chats/{chatId}/messages [post]
 func createMessage(w http.ResponseWriter, r *http.Request) {
 	message := &models.MessageCreateRequestDto{}
 
@@ -66,6 +86,16 @@ func createMessage(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// @Summary Получить чат
+// @Description Получает чат и последние сообщения по лимиту
+// @Tags chats
+// @Accept json
+// @Produce json
+// @Param chatId path int true "Chat ID"
+// @Param limit query int true "Message limit"
+// @Success 200 {object} models.ChatGetResponseDto
+// @Failure 400 {object} models.ErrorResponse
+// @Router /chats/{chatId} [get]
 func getChat(w http.ResponseWriter, r *http.Request) {
 	query := mux.Vars(r)
 	var (
@@ -93,6 +123,14 @@ func getChat(w http.ResponseWriter, r *http.Request) {
 	RespondOK(w, chat)
 }
 
+// @Summary Удалить чат
+// @Description Удалить чат по айди и все связанные сообщения
+// @Tags chats
+// @Produce json
+// @Param chatId path int true "Chat ID"
+// @Success 204
+// @Failure 400 {object} models.ErrorResponse
+// @Router /chats/{chatId} [delete]
 func deleteChat(w http.ResponseWriter, r *http.Request) {
 	query := mux.Vars(r)
 	var (

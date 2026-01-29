@@ -2,19 +2,26 @@ package main
 
 import (
 	"fmt"
-	"github.com/herobeniyoutube/chat-api/internal/httpapi"
-	"github.com/herobeniyoutube/chat-api/internal/storage/postgresql"
 	"net/http"
 	"os"
 
+	_ "github.com/herobeniyoutube/chat-api/docs"
+	"github.com/herobeniyoutube/chat-api/internal/httpapi"
+	"github.com/herobeniyoutube/chat-api/internal/storage/postgresql"
+
 	"github.com/gorilla/mux"
-	_ "github.com/gorilla/mux"
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
+// @title chat-api
+// @version 1.0
+// @basePath /
+// @schemes http
 func main() {
 	router := mux.NewRouter()
 
 	httpapi.InitControllers(router)
+	router.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
 
 	if err := postgresql.Init(); err != nil {
 		panic("DB connection failed" + err.Error())
