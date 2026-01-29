@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -53,7 +54,13 @@ func createMessage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if dto, err := postgresql.CreateMessage(message, id); err != nil {
+		if errors.Is(err, postgresql.RecordNotFound{}) {
+			RespondNotFound(w, "Chat no found")
+			return
+		}
+
 		RespondBad(w, err.Error())
+		return
 	} else {
 		RespondOK(w, dto)
 	}

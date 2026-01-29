@@ -1,9 +1,18 @@
 package postgresql
 
 import (
+	"errors"
+
 	"github.com/herobeniyoutube/chat-api/internal/models"
 	"gorm.io/gorm"
 )
+
+type RecordNotFound struct {
+}
+
+func (r RecordNotFound) Error() string {
+	return "Record not found"
+}
 
 func AddChat(c *models.ChatCreateRequestDto) (*models.ChatCreateResponseDto, error) {
 	chat := models.Chat{Title: c.Title}
@@ -19,6 +28,12 @@ func AddChat(c *models.ChatCreateRequestDto) (*models.ChatCreateResponseDto, err
 
 func CreateMessage(m *models.MessageCreateRequestDto, chatId int) (*models.MessageCreateResponseDto, error) {
 	message := models.Message{ChatID: chatId, Text: m.Text}
+	if err := GetDb().First(&models.Chat{}, chatId).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, RecordNotFound{}
+		}
+	}
+
 	err := GetDb().Table("messages").Create(&message).Error
 	if err != nil {
 		return nil, err
