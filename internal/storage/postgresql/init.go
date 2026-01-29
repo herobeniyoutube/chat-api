@@ -2,6 +2,8 @@ package postgresql
 
 import (
 	"fmt"
+	"os"
+
 	"github.com/herobeniyoutube/chat-api/internal/config"
 	"github.com/herobeniyoutube/chat-api/internal/models"
 
@@ -13,8 +15,11 @@ import (
 var db *gorm.DB
 
 func Init() error {
-	if err := godotenv.Load(); err != nil {
-		fmt.Print(err)
+
+	if os.Getenv("go_env") == "development" {
+		if err := godotenv.Load(); err != nil {
+			fmt.Print(err)
+		}
 	}
 
 	conn, err := gorm.Open(postgres.Open(config.BuildPostgresUrl()))
