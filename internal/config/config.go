@@ -18,7 +18,7 @@ func BuildPostgresUrl() string {
 		dbHost, dbPort, username, dbName, password, sslMode,
 	)
 
-	if os.Getenv("go_env") == "development" {
+	if os.Getenv("go_env") != "prod" {
 		fmt.Println(dbUri)
 	}
 

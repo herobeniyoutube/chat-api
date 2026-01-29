@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/herobeniyoutube/chat-api/internal/models"
 )
 
 func TestRespondOK(t *testing.T) {
@@ -75,7 +77,7 @@ func assertErrorResponse(t *testing.T, rec *httptest.ResponseRecorder, wantStatu
 		t.Fatalf("unexpected content-type: %q", ct)
 	}
 
-	var got errorResponse
+	var got models.ErrorResponse
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatalf("failed to unmarshal body: %v", err)
 	}
