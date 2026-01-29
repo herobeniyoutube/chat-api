@@ -11,7 +11,6 @@ logs/
 # IDE
 .vscode/
 .idea/
-__debug
 
 # Go build artifacts
 /bin/
@@ -23,3 +22,5 @@ __debug
 # Go workspace
 go.work
 go.work.sum
+__debug
+__debug_bin*
