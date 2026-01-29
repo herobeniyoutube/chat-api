@@ -5,12 +5,21 @@ import (
 )
 
 func AddChat(chat *models.ChatCreateRequestDto) (*models.ChatCreateResponseDto, error) {
-	temp := new(models.Chat)
-	temp.Title = chat.Title
-	err := GetDb().Table("chats").Where("title = ?", chat.Title).FirstOrCreate(temp).Error
+	temp := models.Chat{Title: chat.Title}
+	err := GetDb().Table("chats").Where("title = ?", chat.Title).FirstOrCreate(&temp).Error
 	if err != nil {
 		return nil, err
 	}
 
-	return &models.ChatCreateResponseDto{Id: temp.ID, Title: temp.Title}, nil
+	return &models.ChatCreateResponseDto{ID: temp.ID, Title: temp.Title}, nil
+}
+
+func CreateMessage(m *models.MessageCreateRequestDto, chatId int) (*models.MessageCreateResponseDto, error) {
+	message := models.Message{ChatID: chatId, Text: m.Text}
+	err := GetDb().Table("messages").Create(&message).Error
+	if err != nil {
+		return nil, err
+	}
+
+	return &models.MessageCreateResponseDto{ID: message.ID, ChatID: message.ChatID, Text: message.Text}, nil
 }

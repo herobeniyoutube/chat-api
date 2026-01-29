@@ -8,7 +8,7 @@ type Chat struct {
 
 type Message struct {
 	Base
-	ChatID uint
-	Text   string
+	ChatID int
+	Text   string `gorm:"not null"`
 	Chat   Chat
 }

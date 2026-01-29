@@ -3,6 +3,7 @@ package httpapi
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 
 	"github.com/herobeniyoutube/chat-api/internal/models"
 	"github.com/herobeniyoutube/chat-api/internal/storage/postgresql"
@@ -12,14 +13,15 @@ import (
 
 func InitControllers(mux *mux.Router) {
 	mux.HandleFunc("/chats", createChat).Methods("POST")
-
+	mux.HandleFunc("/chats/{chatId:[0-9]+}/messages", createMessage).Methods("POST")
 }
 
 func createChat(w http.ResponseWriter, r *http.Request) {
 	chat := &models.ChatCreateRequestDto{}
 
-	if err := json.NewDecoder(r.Body).Decode(chat); err != nil {
+	if err := decode(r, chat); err != nil {
 		RespondBad(w, err.Error())
+		return
 	}
 
 	if dto, err := postgresql.AddChat(chat); err != nil {
@@ -27,4 +29,38 @@ func createChat(w http.ResponseWriter, r *http.Request) {
 	} else {
 		RespondOK(w, dto)
 	}
+}
+
+func createMessage(w http.ResponseWriter, r *http.Request) {
+	message := &models.MessageCreateRequestDto{}
+
+	if err := decode(r, message); err != nil {
+		RespondBad(w, err.Error())
+		return
+	}
+
+	query := mux.Vars(r)
+	var (
+		err error
+		id  int
+	)
+
+	if id, err = convert(query["chatId"]); err != nil {
+		RespondBad(w, err.Error())
+		return
+	}
+
+	if dto, err := postgresql.CreateMessage(message, id); err != nil {
+		RespondBad(w, err.Error())
+	} else {
+		RespondOK(w, dto)
+	}
+}
+
+func decode(r *http.Request, d any) error {
+	return json.NewDecoder(r.Body).Decode(d)
+}
+
+func convert(s string) (int, error) {
+	return strconv.Atoi(s)
 }
