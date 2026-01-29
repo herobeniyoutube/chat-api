@@ -13,21 +13,6 @@ import (
 
 func main() {
 	router := mux.NewRouter()
-	router.HandleFunc("/api/get", func(h http.ResponseWriter, a *http.Request) {
-		db := postgresql.GetDb()
-
-		val, ok := db.Get("select 1")
-
-		if ok != true {
-			_, err := h.Write([]byte("error encountered"))
-			if err != nil {
-				fmt.Println(err.Error())
-			}
-		}
-
-		fmt.Println(val)
-
-	})
 
 	httpapi.InitControllers(router)
 
