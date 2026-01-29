@@ -10,5 +10,5 @@ type Message struct {
 	Base
 	ChatID int
 	Text   string `gorm:"not null"`
-	Chat   Chat
+	Chat   Chat   `gorm:"constraint:OnDelete:CASCADE;"`
 }

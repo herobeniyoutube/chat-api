@@ -15,6 +15,7 @@ func InitControllers(mux *mux.Router) {
 	mux.HandleFunc("/chats", createChat).Methods("POST")
 	mux.HandleFunc("/chats/{chatId:[0-9]+}/messages", createMessage).Methods("POST")
 	mux.HandleFunc("/chats/{chatId:[0-9]+}", getChat).Methods("GET")
+	mux.HandleFunc("/chats/{chatId:[0-9]+}", deleteChat).Methods("DELETE")
 }
 
 func createChat(w http.ResponseWriter, r *http.Request) {
@@ -83,6 +84,26 @@ func getChat(w http.ResponseWriter, r *http.Request) {
 	}
 
 	RespondOK(w, chat)
+}
+
+func deleteChat(w http.ResponseWriter, r *http.Request) {
+	query := mux.Vars(r)
+	var (
+		err error
+		id  int
+	)
+
+	if id, err = convert(query["chatId"]); err != nil {
+		RespondBad(w, err.Error())
+		return
+	}
+
+	if err = postgresql.DeleteChat(id); err != nil {
+		RespondBad(w, err.Error())
+		return
+	}
+
+	RespondNoContent(w)
 }
 
 func decode(r *http.Request, d any) error {

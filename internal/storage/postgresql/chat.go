@@ -30,8 +30,8 @@ func CreateMessage(m *models.MessageCreateRequestDto, chatId int) (*models.Messa
 		Text:      message.Text,
 		CreatedAt: message.UpdatedAt}}, nil
 }
-
 func GetChat(l int, id int) (*models.ChatGetResponseDto, error) {
+
 	chat := &models.Chat{}
 
 	err := db.Preload("Messages", func(db *gorm.DB) *gorm.DB {
@@ -58,4 +58,9 @@ func GetChat(l int, id int) (*models.ChatGetResponseDto, error) {
 			Title: chat.Title,
 		},
 		Messages: messagesDto}, nil
+
+}
+
+func DeleteChat(id int) error {
+	return db.Delete(&models.Chat{}, id).Error
 }
